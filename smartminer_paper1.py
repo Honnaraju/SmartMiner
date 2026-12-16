@@ -84,6 +84,7 @@ _ap.add_argument("--seeds", default="", help="comma-separated seeds, e.g. 42,123
 _ap.add_argument("--epochs", type=int, default=0, help="maximum epochs (default 30)")
 _ap.add_argument("--batch", type=int, default=0, help="batch size (default 32; use 16 if GPU memory is small)")
 _ap.add_argument("--workers", type=int, default=-1, help="data-loading workers")
+_ap.add_argument("--quick-test", action="store_true", help="run the whole pipeline in ~2-5 min on CPU using examples/demo_dataset")
 _args, _ = _ap.parse_known_args()
 if _args.data:    CONFIG["LOCAL_ZIP"] = _args.data
 if _args.out:     CONFIG["OUT_DIR"] = _args.out
@@ -93,6 +94,9 @@ if _args.batch:   CONFIG["BATCH_SIZE"] = _args.batch
 if _args.workers >= 0: CONFIG["NUM_WORKERS"] = _args.workers
 
 # --- tiny self-test mode (used only for checking the code without a GPU) ---
+if getattr(_args, "quick_test", False):
+    os.environ["SMOKE_TEST"] = str(Path(__file__).resolve().parent / "examples" / "demo_dataset")
+    CONFIG["OUT_DIR"] = _args.out if _args.out != "outputs" else "quick_test_outputs"
 SMOKE = bool(os.environ.get("SMOKE_TEST"))
 if SMOKE:
     CONFIG.update(EPOCHS=2, PATIENCE=2, SEEDS=[42], PRETRAINED=False, BATCH_SIZE=8,
